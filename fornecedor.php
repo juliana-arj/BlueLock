@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cadastro de Fornecedor</title>
     <link rel="icon" href="imagens/logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
     <style>
         body {
@@ -320,6 +321,7 @@
                 padding: 15px;
             }
         }
+
         .rodape {
             padding: 40px;
             text-align: center;
@@ -370,7 +372,7 @@
             <p class="texto-tinta">FORNECEDOR</p>
         </div>
         <div class="glass-panel">
-            <form id="formUnico" action="fornecedor.php" method="POST">
+            <form id="formUnico" action="fornecedor.php" method="POST" enctype="multipart/form-data">
                 <div class="row mb-3 align-items-center">
                     <div class="col-12 col-md-2">
                         <label for="nome" class="col-form-label">Nome</label>
@@ -483,6 +485,14 @@
                         <input name="email" class="form-control" type="email" placeholder="seu@email.com" id="email">
                     </div>
                 </div>
+                <div class="row mb-3">
+                    <div class="col-12 col-md-2">
+                        <label for="formFile" name="tmp_name" class="form-label" style="color: white; font-weight: 500;">Perfil</label>
+                    </div>
+                    <div class="col-12 col-md-10">
+                        <input class="form-control" id="foto" name="foto" type="file" id="formFile" accept="image/*">
+                    </div>
+                </div>
                 <div class="row mt-4">
                     <div class="col-12 col-md-4 mb-2">
                         <button type="submit" class="btn btn-outline-primary botoes w-100">Cadastrar</button>
@@ -538,6 +548,53 @@
         } else {
             echo "<script> alert('Erro ao cadastrar!');</script>";
         }
+
+        if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
+
+            $arquivo_tmp = $_FILES['foto']['tmp_name'];
+            $nome_original = $_FILES['foto']['name'];
+            $tamanho = $_FILES['foto']['size'];
+            $tipo = mime_content_type($arquivo_tmp);
+
+            // Define tamanho máximo em bytes (1 MB = 1 * 1024 * 1024)
+            $tamanho_maximo = 1 * 1024 * 1024;
+
+            // Tipos permitidos
+            $tipos_permitidos = ['image/jpeg', 'image/png', 'image/webp'];
+
+            // Verifica o tamanho
+            if ($tamanho > $tamanho_maximo) {
+                echo "<script>alert('Erro: A imagem ultrapassa o limite de 2 MB.');</script>";
+                exit;
+            }
+
+            // Verifica o tipo do arquivo
+            if (!in_array($tipo, $tipos_permitidos)) {
+                echo "<script>alert('Erro: Apenas imagens JPEG, PNG ou WEBP são permitidas.');</script>";
+                exit;
+            }
+
+            // Cria a pasta de destino se não existir
+            $pasta_destino = 'img/fornecedor/';
+            if (!file_exists($pasta_destino)) {
+                mkdir($pasta_destino, 0777, true);
+            }
+
+            // Gera um novo nome único para a imagem
+            $extensao = pathinfo($nome_original, PATHINFO_EXTENSION);
+            $novo_nome = 'fornecedor_' . uniqid() . '.' . $extensao;
+
+            $destino = $pasta_destino . $novo_nome;
+
+            // Move o arquivo
+            if (move_uploaded_file($arquivo_tmp, $destino)) {
+                echo "<script>alert('{$mensagem}\\nImagem salva com sucesso como: {$novo_nome}');</script>";
+            } else {
+                echo "<script>alert('Erro ao salvar a imagem.');</script>";
+            }
+        } else {
+            echo "<script>alert('{$mensagem}\\nNenhuma imagem foi enviada.');</script>";
+        }
     }
     ?>
     <div class="rodape" style="width: 100%;">
@@ -548,7 +605,7 @@
             relacionados são
             marcas comerciais, marcas de serviço e/ou marcas registradas do Blue Lock, Inc.</p>
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
     <script>
         let modalInstance = null;
